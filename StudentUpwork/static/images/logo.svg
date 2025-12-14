@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="28" viewBox="0 0 120 28" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#6AA9FF"/>
+      <stop offset="1" stop-color="#A7FFCF"/>
+    </linearGradient>
+  </defs>
+  <rect rx="6" width="28" height="28" fill="url(#g)" />
+  <g transform="translate(36,4)" fill="#E8EEFF" font-family="Segoe UI, Roboto, Arial" font-size="14" font-weight="700">
+    <text x="0" y="14">StudyWork</text>
+  </g>
+</svg>

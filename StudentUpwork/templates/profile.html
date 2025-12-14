@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Профиль — StudyWork</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="logo"><span class="dot"></span>StudyWork <span class="muted">— Профиль</span></div>
+      <div class="grow"></div>
+      <div id="authBox" class="row">
+        <button class="btn ghost" onclick="location.href='/'">Назад</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:22px">
+    <div id="profile" class="grid">
+      <div class="card" id="userCard">
+        <h3>Пользователь</h3>
+        <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
+          <div id="avatarDisplay" class="avatar" style="width:80px;height:80px;border-radius:12px; font-size:28px; display:flex; align-items:center; justify-content:center;">S</div>
+          <div id="userInfo" class="muted">Загрузка...</div>
+        </div>
+        <div id="userEdit" style="display:none; margin-top:12px;">
+          <div style="display:flex; gap:12px; align-items:center;">
+              <div id="avatarWrap" style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+              <div id="avatarImg" class="avatar" style="width:80px;height:80px;border-radius:12px; font-size:28px;">S</div>
+              <input id="photoInput" type="file" accept="image/*" style="display:none;" />
+              <button id="changePhotoBtn" class="btn" style="display:none;">Сменить фото</button>
+            </div>
+            <div style="flex:1;">
+              <div>
+                <input id="nameInput" placeholder="Имя" style="width:100%; padding:8px;" />
+              </div>
+              <div style="margin-top:8px;">
+                <textarea id="bioInput" placeholder="Коротко о себе" rows="3" style="width:100%; padding:8px;"></textarea>
+              </div>
+              <div style="margin-top:8px; display:flex; gap:8px;">
+                <button id="saveProfileBtn" class="btn">Сохранить</button>
+                <button id="cancelEditBtn" class="btn ghost">Отмена</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button id="editProfileBtn" class="btn ghost">Редактировать профиль</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Созданные задачи</h3>
+        <div id="createdList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Назначенные задачи</h3>
+        <div id="assignedList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Ваши отклики</h3>
+        <div id="bidsList" class="list"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/profile.js"></script>
+</body>
+</html>

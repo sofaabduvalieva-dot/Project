@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StudyWork — платформа задач для студентов (MVP)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121730;
+      --muted: #7c8db5;
+      --text: #e8eeff;
+      --accent: #6aa9ff;
+      --accent-2: #a7ffcf;
+      --danger: #ff6b6b;
+      --ok: #23d18b;
+      --border: #243153;
+      --shadow: 0 10px 30px rgba(0,0,0,.3);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif; background: radial-gradient(1200px 800px at 10% -10%, #1b2350 0, #0b1020 50%, #0b1020 100%); color: var(--text); }
+    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); background: linear-gradient(180deg, rgba(11,16,32,.95), rgba(11,16,32,.4)); border-bottom: 1px solid var(--border); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 18px; }
+    .nav { display: flex; align-items: center; gap: 14px; }
+    .logo { font-weight: 800; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+    .logo .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 18px var(--accent); }
+    .grow { flex: 1 }
+    .btn, button { appearance: none; border: 1px solid var(--border); background: linear-gradient(180deg, #1a2146, #151a36); color: var(--text); padding: 10px 14px; border-radius: 12px; cursor: pointer; box-shadow: var(--shadow); transition: .15s transform ease, .15s background ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(180deg, #2a5bd1, #2047a3); border-color: #325ee0; }
+    .btn.danger { background: linear-gradient(180deg, #aa2a2a, #7a1e1e); border-color: #b74949; }
+    .btn.ghost { background: transparent; }
+    .input, input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: #0e1430; color: var(--text); outline: none; }
+    textarea { resize: vertical; min-height: 100px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; }
+    .chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip { padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; background: #121a3f; cursor: pointer; }
+    .chip.active { background: #203070; border-color: #3355aa; }
+    .cards { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .card { grid-column: span 12; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+    @media (min-width: 840px) {
+      .card { grid-column: span 6; }
+    }
+    @media (min-width: 1060px) {
+      .card { grid-column: span 4; }
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display:flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .space { height: 16px }
+    .badge { font-size: 12px; border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px; background: #0f1637; }
+    .price { font-weight: 700; }
+    .footer { padding: 40px 18px; text-align: center; color: var(--muted) }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(6,10,22,.55); z-index: 100; }
+    .modal.open { display:flex; }
+    .modal-card { width: min(720px, 92%); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+
+    .list { display: grid; gap: 8px; }
+    .list-item { border: 1px dashed var(--border); border-radius: 12px; padding: 10px; }
+
+    .pill { padding: 6px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); }
+    .status-open { background: #18295c; border-color: #2c58c3; }
+    .status-assigned { background: #3b2a14; border-color: #c88a2e; }
+    .status-completed { background: #123826; border-color: #1d7a4f; }
+
+    .empty { text-align: center; color: var(--muted); padding: 50px 10px; border: 1px dashed var(--border); border-radius: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="logo"><span class="dot"></span>StudyWork <span class="muted" style="font-weight:500">— MVP</span></div>
+      <div class="grow"></div>
+      <div id="authBox" class="row">
+        <input id="nameInput" class="input" placeholder="Ваше имя" style="width: 180px" />
+        <select id="roleInput" class="input" style="width: 180px">
+          <option value="customer">Я заказчик</option>
+          <option value="executor">Я исполнитель</option>
+        </select>
+        <button class="btn primary" id="loginBtn">Войти</button>
+      </div>
+      <div id="userBox" class="row" style="display:none">
+        <span class="pill" id="helloUser"></span>
+        <button class="btn ghost" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top: 22px">
+    <div class="grid" id="actionsBar" style="display:none">
+      <div class="filters">
+        <input id="searchInput" class="input" placeholder="Поиск по названию/описанию" />
+        <select id="subjectFilter" class="input">
+          <option value="">Все предметы</option>
+          <option>Математика</option>
+          <option>Программирование</option>
+          <option>Физика</option>
+          <option>Английский</option>
+          <option>Другое</option>
+        </select>
+        <select id="sortSelect" class="input">
+          <option value="new">Сначала новые</option>
+          <option value="budget">По бюджету</option>
+          <option value="deadline">По сроку</option>
+        </select>
+        <button class="btn" id="newTaskBtn">+ Новая задача</button>
+      </div>
+      <div class="chips" id="statusChips">
+        <div class="chip active" data-status="">Все</div>
+        <div class="chip" data-status="open">Открытые</div>
+        <div class="chip" data-status="assigned">В работе</div>
+        <div class="chip" data-status="completed">Завершено</div>
+      </div>
+    </div>
+
+    <div class="space"></div>
+
+    <section class="cards" id="cards"></section>
+
+    <div class="space"></div>
+  </main>
+
+  <div class="footer">© <span id="year"></span> StudyWork — студенческий маркетплейс задач. Данные сохраняются в вашем браузере (LocalStorage).</div>
+
+  <!-- Модалки -->
+  <div class="modal" id="taskModal">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h3 id="taskModalTitle">Новая задача</h3>
+        <button class="btn ghost" onclick="closeModal('taskModal')">Закрыть</button>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div>
+          <label>Название</label>
+          <input id="taskTitle" class="input" placeholder="Например: Решить интегралы" />
+        </div>
+        <div>
+          <label>Предмет</label>
+          <select id="taskSubject" class="input">
+            <option>Математика</option>
+            <option>Программирование</option>
+            <option>Физика</option>
+            <option>Английский</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div>
+          <label>Бюджет (сом)</label>
+          <input id="taskBudget" type="number" class="input" placeholder="Например: 500" />
+        </div>
+        <div>
+          <label>Срок (дата)</label>
+          <input id="taskDeadline" type="date" class="input" />
+        </div>
+      </div>
+      <div class="space"></div>
+      <div>
+        <label>Описание</label>
+        <textarea id="taskDesc" class="input" placeholder="Подробно опишите задачу и критерии приёмки"></textarea>
+      </div>
+      <div class="space"></div>
+      <div class="row" style="justify-content: flex-end">
+        <button class="btn" onclick="closeModal('taskModal')">Отмена</button>
+        <button class="btn primary" id="saveTaskBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="bidsModal">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h3>Отклики на задачу</h3>
+        <button class="btn ghost" onclick="closeModal('bidsModal')">Закрыть</button>
+      </div>
+      <div id="bidsList" class="list"></div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------
+    // Простейшее хранилище в LocalStorage
+    // ----------------------------
+    const storeKey = 'studywork_mvp_v1';
+    const $ = (q, root = document) => root.querySelector(q);
+    const $$ = (q, root = document) => Array.from(root.querySelectorAll(q));
+
+    const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    const nowISO = () => new Date().toISOString();
+
+    function load() {
+      const data = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (!data) return { user: null, tasks: [] };
+      return data;
+    }
+    function save(data) { localStorage.setItem(storeKey, JSON.stringify(data)); }
+
+    let state = load();
+
+    function setUser(user) {
+      state.user = user; save(state); renderAuth(); render();
+    }
+
+    function upsertTask(task) {
+      const i = state.tasks.findIndex(t => t.id === task.id);
+      if (i >= 0) state.tasks[i] = task; else state.tasks.unshift(task);
+      save(state); render();
+    }
+
+    function addBid(taskId, bid) {
+      const t = state.tasks.find(t => t.id === taskId);
+      if (!t) return;
+      t.bids = t.bids || [];
+      t.bids.push(bid);
+      save(state); render();
+    }
+
+    function setTaskStatus(taskId, status) {
+      const t = state.tasks.find(t => t.id === taskId);
+      if (!t) return;
+      t.status = status;
+      if (status === 'completed') t.completedAt = nowISO();
+      save(state); render();
+    }
+
+    // ----------------------------
+    // Авторизация (имя + роль)
+    // ----------------------------
+    const nameInput = $('#nameInput');
+    const roleInput = $('#roleInput');
+    const loginBtn = $('#loginBtn');
+    const logoutBtn = $('#logoutBtn');
+    const helloUser = $('#helloUser');
+    const authBox = $('#authBox');
+    const userBox = $('#userBox');
+
+    loginBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const role = roleInput.value;
+      if (!name) return alert('Введите имя');
+      setUser({ id: uid(), name, role });
+    });
+    logoutBtn.addEventListener('click', () => { setUser(null); });
+
+    function renderAuth() {
+      if (state.user) {
+        authBox.style.display = 'none';
+        userBox.style.display = 'flex';
+        helloUser.textContent = `${state.user.name} · ${state.user.role === 'customer' ? 'заказчик' : 'исполнитель'}`;
+        $('#actionsBar').style.display = 'block';
+      } else {
+        authBox.style.display = 'flex';
+        userBox.style.display = 'none';
+        $('#actionsBar').style.display = 'none';
+      }
+    }
+
+    // ----------------------------
+    // Модалка создания задачи
+    // ----------------------------
+    const taskModal = $('#taskModal');
+    const newTaskBtn = $('#newTaskBtn');
+    const saveTaskBtn = $('#saveTaskBtn');
+    const taskTitle = $('#taskTitle');
+    const taskSubject = $('#taskSubject');
+    const taskBudget = $('#taskBudget');
+    const taskDeadline = $('#taskDeadline');
+    const taskDesc = $('#taskDesc');
+
+    newTaskBtn?.addEventListener('click', () => {
+      if (!state.user || state.user.role !== 'customer') return alert('Только заказчик может создавать задачи');
+      $('#taskModalTitle').textContent = 'Новая задача';
+      taskTitle.value = '';
+      taskSubject.value = 'Математика';
+      taskBudget.value = '';
+      taskDeadline.value = '';
+      taskDesc.value = '';
+      openModal('taskModal');
+    });
+
+    saveTaskBtn.addEventListener('click', () => {
+      if (!state.user || state.user.role !== 'customer') return alert('Только заказчик может создавать задачи');
+      if (!taskTitle.value.trim()) return alert('Заполните название');
+      const t = {
+        id: uid(),
+        title: taskTitle.value.trim(),
+        subject: taskSubject.value,
+        budget: Number(taskBudget.value || 0),
+        deadline: taskDeadline.value || null,
+        desc: taskDesc.value.trim(),
+        createdAt: nowISO(),
+        status: 'open',
+        customer: { id: state.user.id, name: state.user.name },
+        executor: null,
+        bids: []
+      };
+      upsertTask(t);
+      closeModal('taskModal');
+    });
+
+    // ----------------------------
+    // Фильтры/поиск/сортировка
+    // ----------------------------
+    const searchInput = $('#searchInput');
+    const subjectFilter = $('#subjectFilter');
+    const sortSelect = $('#sortSelect');
+
+    let statusFilter = '';
+    $$('#statusChips .chip').forEach(ch => ch.addEventListener('click', () => {
+      $$('#statusChips .chip').forEach(c => c.classList.remove('active'));
+      ch.classList.add('active');
+      statusFilter = ch.dataset.status || '';
+      render();
+    }));
+
+    ;[searchInput, subjectFilter, sortSelect].forEach(el => el?.addEventListener('input', render));
+
+    function filteredTasks() {
+      let items = [...state.tasks];
+      const q = (searchInput?.value || '').toLowerCase();
+      const subj = subjectFilter?.value || '';
+      if (q) items = items.filter(t => t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+      if (subj) items = items.filter(t => t.subject === subj);
+      if (statusFilter) items = items.filter(t => t.status === statusFilter);
+      if (sortSelect?.value === 'budget') items.sort((a,b) => b.budget - a.budget);
+      else if (sortSelect?.value === 'deadline') items.sort((a,b) => (a.deadline||'9999').localeCompare(b.deadline||'9999'));
+      else items.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+      return items;
+    }
+
+    // ----------------------------
+    // Рендер карточек
+    // ----------------------------
+    const cards = $('#cards');
+
+    function formatDate(d) {
+      if (!d) return '—';
+      const dt = new Date(d + (d.length === 10 ? 'T00:00:00' : ''));
+      return dt.toLocaleDateString();
+    }
+
+    function render() {
+      if (!state.user) { cards.innerHTML = ''; return; }
+      const tasks = filteredTasks();
+      if (!tasks.length) { cards.innerHTML = `<div class='empty'>Задач пока нет. ${state.user.role==='customer' ? 'Нажмите «Новая задача», чтобы создать первую.' : 'Подождите, пока заказы появятся, или обновите фильтры.'}</div>`; return; }
+      cards.innerHTML = '';
+      for (const t of tasks) {
+        const el = document.createElement('article');
+        el.className = 'card';
+        const youAreCustomer = state.user && t.customer.id === state.user.id;
+        const youAreExecutor = state.user && t.executor && t.executor.id === state.user.id;
+        const canBid = state.user?.role === 'executor' && t.status === 'open' && !youAreCustomer;
+
+        el.innerHTML = `
+          <div class="row" style="justify-content: space-between; align-items: start; gap:12px;">
+            <div>
+              <h3>${escapeHTML(t.title)}</h3>
+              <div class="row muted" style="gap: 12px">
+                <span class="badge">${t.subject}</span>
+                <span class="badge">Бюджет: <span class="price">${t.budget||0}</span> сом</span>
+                <span class="badge">Срок: ${formatDate(t.deadline)}</span>
+                <span class="badge">Автор: ${escapeHTML(t.customer.name)}</span>
+                <span class="pill ${t.status==='open'?'status-open':t.status==='assigned'?'status-assigned':'status-completed'}">${statusTitle(t.status)}</span>
+              </div>
+            </div>
+            <div class="row">
+              ${youAreCustomer && t.status==='open' ? `<button class='btn' data-act='openBids'>Отклики (${t.bids?.length||0})</button>`: ''}
+              ${youAreExecutor && t.status==='assigned' ? `<button class='btn' data-act='complete'>Сдать работу</button>`: ''}
+              ${canBid ? `<button class='btn primary' data-act='bid'>Откликнуться</button>`: ''}
+            </div>
+          </div>
+          <div class="space"></div>
+          <div class="muted">${escapeHTML(t.desc)}</div>
+          ${t.executor ? `<div class='space'></div><div class='row muted'><span>Исполнитель: <b>${escapeHTML(t.executor.name)}</b></span></div>`: ''}
+        `;
+
+                  <!-- main navigation removed per user request -->
+
+        cards.appendChild(el);
+      }
+    }
+
+    function statusTitle(s){ return s==='open'?'Открыта': s==='assigned'?'В работе':'Завершена'; }
+
+    // ----------------------------
+    // Отклики
+    // ----------------------------
+    const bidsModal = $('#bidsModal');
+    const bidsList = $('#bidsList');
+
+    function openBids(taskId){
+      const t = state.tasks.find(x=>x.id===taskId);
+      if (!t) return;
+      if (!state.user || t.customer.id !== state.user.id) return alert('Только автор может управлять откликами');
+      bidsList.innerHTML = '';
+      if (!t.bids?.length) { bidsList.innerHTML = `<div class='empty'>Откликов пока нет</div>`; openModal('bidsModal'); return; }
+      for (const b of t.bids){
+        const it = document.createElement('div');
+        it.className = 'list-item';
+        it.innerHTML = `
+          <div class='row' style='justify-content: space-between;'>
+            <div>
+              <div><b>${escapeHTML(b.from.name)}</b> предлагает <b>${b.price||0} сом</b></div>
+              <div class='muted'>Сообщение: ${escapeHTML(b.message||'')}</div>
+            </div>
+            <div class='row'>
+              ${t.status==='open' ? `<button class='btn' data-act='assign'>Назначить</button>`: ''}
+            </div>
+          </div>
+        `;
+        it.querySelector('[data-act="assign"]')?.addEventListener('click', () => {
+          if (!confirm(`Назначить исполнителя ${b.from.name}?`)) return;
+          t.executor = b.from; t.status = 'assigned'; save(state); closeModal('bidsModal'); render();
+        });
+        bidsList.appendChild(it);
+      }
+      openModal('bidsModal');
+    }
+
+    function bidFlow(taskId){
+      const t = state.tasks.find(x=>x.id===taskId);
+      if (!t) return;
+      if (!state.user || state.user.role!=='executor') return alert('Только исполнитель может откликаться');
+      const price = prompt('Ваша цена (сом)?', String(t.budget||0));
+      if (price===null) return;
+      const message = prompt('Короткое сообщение заказчику', 'Готов взять в работу. Есть опыт.');
+      addBid(taskId, { id: uid(), price: Number(price||0), message: message||'', from: { id: state.user.id, name: state.user.name }, at: nowISO() });
+      alert('Отклик отправлен!');
+    }
+
+    // ----------------------------
+    // Утилиты UI
+    // ----------------------------
+    function openModal(id){ $('#'+id).classList.add('open'); }
+    function closeModal(id){ $('#'+id).classList.remove('open'); }
+    function escapeHTML(str){
+      return String(str||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
+    }
+
+    // ----------------------------
+    // Демо-данные при первом запуске
+    // ----------------------------
+    if (!state.tasks.length){
+      const demo = [
+        { title: 'Решить 5 задач по интегралам', subject: 'Математика', budget: 400, deadline: new Date(Date.now()+3*864e5).toISOString().slice(0,10), desc: 'Нужны подробные решения и проверка ответов. Формат: PDF.', status: 'open' },
+        { title: 'Исправить баг в C++ проекте', subject: 'Программирование', budget: 1200, deadline: new Date(Date.now()+2*864e5).toISOString().slice(0,10), desc: 'Крэш при работе с потоками. Нужно починить и объяснить причину.', status: 'open' },
+        { title: 'Перевести эссе на английский (2 стр.)', subject: 'Английский', budget: 300, deadline: new Date(Date.now()+1*864e5).toISOString().slice(0,10), desc: 'Нужен аккуратный перевод и правки грамматики.', status: 'open' }
+      ];
+      const demoCustomer = { id: uid(), name: 'Алия' };
+      state.tasks = demo.map(d => ({ id: uid(), createdAt: nowISO(), customer: demoCustomer, executor: null, bids: [], ...d }));
+      save(state);
+    }
+
+    // ----------------------------
+    // Init
+    // ----------------------------
+    $('#year').textContent = new Date().getFullYear();
+    renderAuth();
+    render();
+  </script>
+</body>
+</html>

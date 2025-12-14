@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StudyWork — платформа задач для студентов (MVP)</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="/static/images/logo.svg" alt="StudyWork logo" class="logo-img" />
+          <div class="brand-sub">StudyWork <span class="muted">— MVP</span></div>
+        </div>
+
+        <!-- main navigation removed per user request -->
+
+        <div class="grow"></div>
+
+        <div id="authBox" class="row">
+          <input id="nameInput" class="input" placeholder="Ваше имя" style="width: 180px" />
+          <button class="btn primary" id="loginBtn">Войти</button>
+        </div>
+        <div id="userBox" class="row" style="display:none">
+          <div class="profile-mini">
+            <div class="avatar">S</div>
+            <span class="pill" id="helloUser"></span>
+          </div>
+          <button class="btn ghost" id="profileBtn">Профиль</button>
+          <button class="btn ghost" id="logoutBtn">Выйти</button>
+        </div>
+      </div>
+
+      <!-- hero removed per user request -->
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top: 22px">
+    <div class="grid" id="actionsBar" style="display:none">
+      <div class="filters">
+        <input id="searchInput" class="input" placeholder="Поиск по названию/описанию" />
+        <select id="subjectFilter" class="input">
+          <option value="">Все предметы</option>
+          <option>Математика</option>
+          <option>Программирование</option>
+          <option>Физика</option>
+          <option>Английский</option>
+          <option>Другое</option>
+        </select>
+        <select id="sortSelect" class="input">
+          <option value="new">Сначала новые</option>
+          <option value="budget">По бюджету</option>
+          <option value="deadline">По сроку</option>
+        </select>
+        <button class="btn" id="newTaskBtn">+ Новая задача</button>
+      </div>
+      <div class="chips" id="statusChips">
+        <div class="chip active" data-status="">Все</div>
+        <div class="chip" data-status="open">Открытые</div>
+        <div class="chip" data-status="assigned">В работе</div>
+        <div class="chip" data-status="completed">Завершено</div>
+      </div>
+    </div>
+
+    <div class="space"></div>
+
+    <section class="cards" id="cards"></section>
+
+    <div class="space"></div>
+  </main>
+
+  <div class="footer">© <span id="year"></span> StudyWork — студенческий маркетплейс задач. Данные сохраняются на сервере.</div>
+
+  <!-- Модалки -->
+  <div class="modal" id="taskModal">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h3 id="taskModalTitle">Новая задача</h3>
+        <button class="btn ghost" onclick="closeModal('taskModal')">Закрыть</button>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div>
+          <label>Название</label>
+          <input id="taskTitle" class="input" placeholder="Например: Решить интегралы" />
+        </div>
+        <div>
+          <label>Предмет</label>
+          <select id="taskSubject" class="input">
+            <option>Математика</option>
+            <option>Программирование</option>
+            <option>Физика</option>
+            <option>Английский</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div>
+          <label>Бюджет (сом)</label>
+          <input id="taskBudget" type="number" class="input" placeholder="Например: 500" />
+        </div>
+        <div>
+          <label>Срок (дата)</label>
+          <input id="taskDeadline" type="date" class="input" />
+        </div>
+      </div>
+      <div class="space"></div>
+      <div>
+        <label>Описание</label>
+        <textarea id="taskDesc" class="input" placeholder="Подробно опишите задачу и критерии приёмки"></textarea>
+      </div>
+      <div class="space"></div>
+      <div class="row" style="justify-content: flex-end">
+        <button class="btn" onclick="closeModal('taskModal')">Отмена</button>
+        <button class="btn primary" id="saveTaskBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="bidsModal">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h3>Отклики на задачу</h3>
+        <button class="btn ghost" onclick="closeModal('bidsModal')">Закрыть</button>
+      </div>
+      <div id="bidsList" class="list"></div>
+    </div>
+  </div>
+
+  <!-- Модалка отклика (центральный виджет) -->
+  <div class="modal" id="bidModal">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h3>Отклик на задачу</h3>
+        <button class="btn ghost" onclick="closeModal('bidModal')">Закрыть</button>
+      </div>
+      <div class="space"></div>
+      <div>
+        <label>Ваша цена (сом)</label>
+        <input id="bidPrice" class="input" type="number" />
+      </div>
+      <div class="space"></div>
+      <div>
+        <label>Сообщение</label>
+        <textarea id="bidMessage" class="input" placeholder="Короткое сообщение заказчику"></textarea>
+      </div>
+      <div class="space"></div>
+      <div class="row" style="justify-content: flex-end">
+        <button class="btn" onclick="closeModal('bidModal')">Отмена</button>
+        <button class="btn primary" id="sendBidBtn">Отправить</button>
+      </div>
+    </div>
+
+      
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

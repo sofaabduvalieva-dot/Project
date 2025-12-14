@@ -1,0 +1,158 @@
+{
+  "users": {
+    "demo_user": {
+      "id": "demo_user",
+      "name": "Алия",
+      "role": "customer"
+    },
+    "u_4ac5a723b12dbd33": {
+      "id": "u_4ac5a723b12dbd33",
+      "name": "qwe",
+      "role": "executor"
+    },
+    "u_55df3cc61e346c12": {
+      "id": "u_55df3cc61e346c12",
+      "name": "123123123",
+      "role": ""
+    },
+    "u_5a14e05440b8449d": {
+      "id": "u_5a14e05440b8449d",
+      "name": "qwe",
+      "role": ""
+    },
+    "u_7c46a77203016e6b": {
+      "id": "u_7c46a77203016e6b",
+      "name": "йййй",
+      "role": "executor"
+    },
+    "u_80b858803c269542": {
+      "id": "u_80b858803c269542",
+      "name": "123",
+      "role": ""
+    },
+    "u_86c3c01247ecf8af": {
+      "id": "u_86c3c01247ecf8af",
+      "name": "123",
+      "role": ""
+    },
+    "u_889b895f33629a83": {
+      "id": "u_889b895f33629a83",
+      "name": "123",
+      "role": "executor"
+    },
+    "u_974546b6faf8a5a6": {
+      "id": "u_974546b6faf8a5a6",
+      "name": "qwe",
+      "role": "customer"
+    },
+    "u_a90218fe236d5db1": {
+      "id": "u_a90218fe236d5db1",
+      "name": "123",
+      "role": "customer"
+    },
+    "u_b9c40be7b2bc0b21": {
+      "id": "u_b9c40be7b2bc0b21",
+      "name": "qwe",
+      "role": "customer"
+    },
+    "u_c07da30feeada5db": {
+      "id": "u_c07da30feeada5db",
+      "name": "123",
+      "role": ""
+    },
+    "u_e86673df066950c7": {
+      "id": "u_e86673df066950c7",
+      "name": "123",
+      "role": ""
+    }
+  },
+  "tasks": [
+    {
+      "id": "t_f063056f83c51fe2",
+      "title": "йцу",
+      "subject": "Программирование",
+      "budget": 1231,
+      "deadline": "",
+      "desc": "ываыва",
+      "createdAt": "2025-12-12T20:47:27.9735495+06:00",
+      "status": "open",
+      "customer": {
+        "id": "u_974546b6faf8a5a6",
+        "name": "qwe",
+        "role": "customer"
+      },
+      "bids": [
+        {
+          "id": "b_cf0fbffdf79fc1e7",
+          "price": 1231,
+          "message": "Готов взять в работу. Есть опыт.",
+          "from": {
+            "id": "u_7c46a77203016e6b",
+            "name": "йййй",
+            "role": "executor"
+          },
+          "at": "2025-12-12T20:48:12.0261192+06:00"
+        },
+        {
+          "id": "b_1053a4d9f9773687",
+          "price": 1231,
+          "message": "Готов взять в работу. Есть опыт.",
+          "from": {
+            "id": "u_7c46a77203016e6b",
+            "name": "йййй",
+            "role": "executor"
+          },
+          "at": "2025-12-12T20:50:44.0821883+06:00"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "title": "Решить 5 задач по интегралам",
+      "subject": "Математика",
+      "budget": 400,
+      "deadline": "2025-12-15",
+      "desc": "Нужны подробные решения и проверка ответов. Формат: PDF.",
+      "createdAt": "2025-12-12T20:40:48.7776768+06:00",
+      "status": "open",
+      "customer": {
+        "id": "demo_user",
+        "name": "Алия",
+        "role": "customer"
+      },
+      "bids": []
+    },
+    {
+      "id": "t2",
+      "title": "Исправить баг в C++ проекте",
+      "subject": "Программирование",
+      "budget": 1200,
+      "deadline": "2025-12-14",
+      "desc": "Крэш при работе с потоками. Нужно починить и объяснить причину.",
+      "createdAt": "2025-12-12T20:40:48.7776768+06:00",
+      "status": "open",
+      "customer": {
+        "id": "demo_user",
+        "name": "Алия",
+        "role": "customer"
+      },
+      "bids": []
+    },
+    {
+      "id": "t3",
+      "title": "Перевести эссе на английский (2 стр.)",
+      "subject": "Английский",
+      "budget": 300,
+      "deadline": "2025-12-13",
+      "desc": "Нужен аккуратный перевод и правки грамматики.",
+      "createdAt": "2025-12-12T20:40:48.7776768+06:00",
+      "status": "open",
+      "customer": {
+        "id": "demo_user",
+        "name": "Алия",
+        "role": "customer"
+      },
+      "bids": []
+    }
+  ]
+}
